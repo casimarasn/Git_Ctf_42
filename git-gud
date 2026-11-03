@@ -134,6 +134,10 @@ setup_lvl2() {
 	echo -e "${YELLOW}>> NIVEL 2: EL CHOQUE DE TRENES (MERGE CONFLICT) <<${NC}\n"
 	echo "El Sensei está preparando el escenario en la sombra..."
 	
+	# 1. FORZAR el salto a main ANTES de crear el commit base
+	git checkout main --quiet
+	
+	# 2. Crear el archivo base común
 	cat <<EOF > main.c
 #include <unistd.h>
 int main(void) {
@@ -144,8 +148,9 @@ EOF
 	git add main.c
 	git commit -m "Añadida estructura inicial" --quiet
 
-	git branch compañero-rama
-	git checkout compañero-rama --quiet
+	# 3. Crear y modificar la rama del compañero
+	git branch -D compañero-rama 2>/dev/null || true
+	git checkout -b compañero-rama --quiet
 	cat <<EOF > main.c
 #include <unistd.h>
 int main(void) {
@@ -156,6 +161,7 @@ EOF
 	git add main.c
 	git commit -m "Compañero inicializa variables" --quiet
 
+	# 4. Volver a main y hacer la modificación que chocará
 	git checkout main --quiet
 	cat <<EOF > main.c
 #include <unistd.h>
